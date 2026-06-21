@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Return — April 19, 2029</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0c0a09;
+    --gold:#f0c074;
+    --gold-bright:#ffd98a;
+    --amber:#e2873c;
+    --rose:#d96b5a;
+    --glass: rgba(255,255,255,0.06);
+    --glass-strong: rgba(255,255,255,0.10);
+    --stroke: rgba(255,255,255,0.16);
+    --text:#f6efe6;
+    --muted: rgba(246,239,230,0.62);
+    --accent: var(--gold); /* swapped by city selection */
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Outfit",system-ui,sans-serif;
+    color:var(--text);
+    background:var(--ink);
+    min-height:100dvh;
+    overflow-x:hidden;
+    position:relative;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---- Atmosphere: African horizon, night above, ember glow below ---- */
+  .sky{position:fixed;inset:0;z-index:-3;
+    background:
+      radial-gradient(120% 90% at 50% 118%, rgba(226,135,60,0.55) 0%, rgba(217,107,90,0.28) 26%, rgba(40,22,30,0.0) 55%),
+      radial-gradient(140% 100% at 50% 130%, rgba(240,192,116,0.42) 0%, rgba(240,192,116,0) 40%),
+      linear-gradient(180deg, #07060a 0%, #120c14 38%, #241522 70%, #3a2120 100%);
+  }
+  .glow{position:fixed;border-radius:50%;filter:blur(80px);z-index:-2;opacity:.5;will-change:transform}
+  .glow.a{width:60vw;height:60vw;left:-15vw;bottom:-25vw;background:radial-gradient(circle,rgba(240,192,116,.55),transparent 70%);animation:drift1 22s ease-in-out infinite}
+  .glow.b{width:55vw;height:55vw;right:-18vw;bottom:-22vw;background:radial-gradient(circle,rgba(217,107,90,.5),transparent 70%);animation:drift2 26s ease-in-out infinite}
+  .grain{position:fixed;inset:0;z-index:-1;opacity:.05;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+  @keyframes drift1{0%,100%{transform:translate(0,0)}50%{transform:translate(6vw,-3vw)}}
+  @keyframes drift2{0%,100%{transform:translate(0,0)}50%{transform:translate(-5vw,-4vw)}}
+
+  /* ---- Layout ---- */
+  .wrap{max-width:980px;margin:0 auto;padding:48px 22px 64px;display:flex;flex-direction:column;align-items:center;text-align:center}
+
+  .eyebrow{
+    font-size:.74rem;letter-spacing:.42em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:22px;
+    transition:color .6s ease;
+  }
+  .eyebrow span{opacity:.55;color:var(--muted)}
+
+  .headline{
+    font-family:"Anton",sans-serif;
+    font-weight:400;line-height:.92;letter-spacing:.01em;
+    font-size:clamp(3.2rem,13vw,7rem);
+    text-transform:uppercase;
+    margin-bottom:6px;
+    background:linear-gradient(180deg,#fff 0%, var(--accent) 140%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    transition:filter .6s ease;
+    text-shadow:0 0 40px rgba(240,192,116,.12);
+  }
+  .subline{
+    font-size:clamp(.95rem,2.6vw,1.15rem);color:var(--muted);
+    font-weight:300;max-width:34ch;margin:0 auto 4px;letter-spacing:.01em;
+    min-height:1.4em;transition:opacity .35s ease;
+  }
+  .dateline{
+    margin-top:18px;font-size:.82rem;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--text);font-weight:500;opacity:.85;
+  }
+
+  /* ---- Countdown glass tiles ---- */
+  .clock{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+    width:100%;max-width:620px;margin:34px auto 10px;
+  }
+  .tile{
+    background:var(--glass);
+    border:1px solid var(--stroke);
+    border-radius:20px;
+    padding:22px 6px 14px;
+    backdrop-filter:blur(18px) saturate(140%);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 18px 40px -18px rgba(0,0,0,.7);
+    position:relative;overflow:hidden;
+  }
+  .tile::before{content:"";position:absolute;inset:0;border-radius:20px;
+    background:linear-gradient(160deg,rgba(255,255,255,.10),transparent 45%);pointer-events:none}
+  .num{
+    font-family:"Anton",sans-serif;font-size:clamp(2.1rem,8.5vw,3.4rem);
+    line-height:1;color:#fff;font-variant-numeric:tabular-nums;
+    letter-spacing:.01em;
+  }
+  .lab{
+    font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--muted);margin-top:9px;font-weight:600;
+  }
+  .progress-row{width:100%;max-width:620px;margin:6px auto 0;display:flex;align-items:center;gap:12px}
+  .bar{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--amber),var(--accent));transition:width 1s ease, background .6s ease}
+  .pct{font-size:.68rem;color:var(--muted);letter-spacing:.18em;font-weight:600;min-width:5ch;text-align:right}
+
+  /* ---- City selector ---- */
+  .pick-head{margin:54px auto 4px;font-size:.72rem;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .pick-sub{font-size:.86rem;color:var(--muted);font-weight:300;margin-bottom:22px}
+  .cities{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%}
+  .city{
+    text-align:left;cursor:pointer;border:1px solid var(--stroke);
+    background:var(--glass);border-radius:22px;padding:20px 18px 18px;
+    backdrop-filter:blur(16px) saturate(135%);
+    -webkit-backdrop-filter:blur(16px) saturate(135%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 16px 40px -22px rgba(0,0,0,.65);
+    transition:transform .35s cubic-bezier(.2,.8,.2,1), border-color .35s ease, box-shadow .35s ease, background .35s ease;
+    position:relative;overflow:hidden;color:inherit;font:inherit;
+  }
+  .city:hover{transform:translateY(-5px)}
+  .city:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px}
+  .city .flag{font-size:1.3rem;line-height:1}
+  .city .cname{font-family:"Anton",sans-serif;font-size:1.5rem;text-transform:uppercase;margin:10px 0 2px;letter-spacing:.02em}
+  .city .country{font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .city .vibe{font-size:.84rem;color:var(--text);opacity:.8;font-weight:300;margin:12px 0 14px;line-height:1.45}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;
+    padding:4px 9px;border-radius:99px;border:1px solid rgba(255,255,255,.18);color:var(--muted);background:rgba(255,255,255,.04)}
+  .city[aria-pressed="true"]{
+    border-color:color-mix(in srgb, var(--cAccent) 70%, white 0%);
+    background:linear-gradient(160deg, color-mix(in srgb,var(--cAccent) 22%, transparent), var(--glass-strong));
+    box-shadow:0 0 0 1px var(--cAccent), 0 22px 50px -24px var(--cAccent);
+  }
+  .city .lockmark{
+    position:absolute;top:14px;right:14px;width:24px;height:24px;border-radius:50%;
+    display:grid;place-items:center;font-size:.7rem;font-weight:700;color:#1a1208;
+    background:var(--cAccent);opacity:0;transform:scale(.5);transition:.3s ease;
+  }
+  .city[aria-pressed="true"] .lockmark{opacity:1;transform:scale(1)}
+
+  /* ---- Process section ---- */
+  .proc{width:100%;max-width:760px;margin:0 auto;text-align:left}
+  .proc-head{margin:64px auto 4px;font-size:.72rem;letter-spacing:.34em;text-transform:uppercase;color:var(--accent);font-weight:600;text-align:center;transition:color .6s ease}
+  .proc-lede{font-size:.92rem;color:var(--muted);font-weight:300;text-align:center;max-width:52ch;margin:0 auto 30px;line-height:1.55}
+  .proc-lede b{color:var(--text);font-weight:500}
+
+  .spine{position:relative;padding-left:38px}
+  .spine::before{content:"";position:absolute;left:13px;top:6px;bottom:6px;width:2px;
+    background:linear-gradient(180deg,var(--amber),var(--accent),rgba(255,255,255,.08));border-radius:2px;transition:background .6s ease}
+  .phase{position:relative;margin-bottom:14px;
+    background:var(--glass);border:1px solid var(--stroke);border-radius:20px;padding:18px 20px;
+    backdrop-filter:blur(16px) saturate(135%);-webkit-backdrop-filter:blur(16px) saturate(135%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 16px 38px -22px rgba(0,0,0,.6)}
+  .phase::before{content:"";position:absolute;left:-31px;top:24px;width:14px;height:14px;border-radius:50%;
+    background:var(--accent);border:3px solid var(--ink);box-shadow:0 0 0 2px var(--accent);transition:background .6s ease, box-shadow .6s ease}
+  .phase .when{font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:700;transition:color .6s ease}
+  .phase .ptitle{font-family:"Anton",sans-serif;font-size:1.32rem;text-transform:uppercase;letter-spacing:.02em;margin:4px 0 8px;color:#fff}
+  .phase p{font-size:.9rem;line-height:1.55;color:var(--muted);font-weight:300}
+  .phase p b{color:var(--text);font-weight:500}
+
+  /* ---- Visa lanes ---- */
+  .lanes-head{margin:46px auto 4px;font-size:.72rem;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:center}
+  .lanes-sub{font-size:.84rem;color:var(--muted);font-weight:300;text-align:center;margin-bottom:22px}
+  .lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .lane{border:1px solid var(--stroke);background:var(--glass);border-radius:20px;padding:18px 16px;
+    backdrop-filter:blur(14px) saturate(130%);-webkit-backdrop-filter:blur(14px) saturate(130%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 14px 34px -22px rgba(0,0,0,.55);
+    transition:border-color .35s ease, box-shadow .35s ease, transform .35s ease, background .35s ease;opacity:.72}
+  .lane .lflag{font-size:1.1rem}
+  .lane .lname{font-family:"Anton",sans-serif;font-size:1.05rem;text-transform:uppercase;letter-spacing:.02em;margin:8px 0 2px;color:#fff}
+  .lane .lroute{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:10px}
+  .lane .lfact{font-size:.82rem;line-height:1.5;color:var(--muted);font-weight:300}
+  .lane .lfact b{color:var(--text);font-weight:600}
+  .lane.on{opacity:1;transform:translateY(-3px);
+    border-color:var(--lAccent);
+    background:linear-gradient(160deg,color-mix(in srgb,var(--lAccent) 18%, transparent),var(--glass-strong));
+    box-shadow:0 0 0 1px var(--lAccent), 0 20px 46px -24px var(--lAccent)}
+
+  .caveat{font-size:.74rem;color:var(--muted);font-weight:300;text-align:center;max-width:48ch;margin:26px auto 0;line-height:1.5;opacity:.8}
+
+  .footer{margin-top:52px;display:flex;flex-direction:column;gap:6px;align-items:center}
+  .brand{font-family:"Anton",sans-serif;letter-spacing:.06em;font-size:1rem;color:var(--accent);text-transform:uppercase;transition:color .6s ease}
+  .brand small{color:var(--muted);font-family:"Outfit";font-weight:300;font-size:.72rem;letter-spacing:.2em;display:block;margin-top:4px}
+
+  @media (max-width:620px){
+    .clock{grid-template-columns:repeat(2,1fr);max-width:360px}
+    .cities{grid-template-columns:1fr;max-width:420px;margin:0 auto}
+    .lanes{grid-template-columns:1fr;max-width:420px;margin:0 auto}
+    .proc{padding:0}
+    .wrap{padding-top:38px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .glow{animation:none}
+    .city,.bar>i{transition:none}
+  }
+</style>
+</head>
+<body>
+  <div class="sky"></div>
+  <div class="glow a"></div>
+  <div class="glow b"></div>
+  <div class="grain"></div>
+
+  <main class="wrap">
+    <div class="eyebrow">The Return <span>· tracing roots forward</span></div>
+    <h1 class="headline" id="headline">Africa</h1>
+    <p class="subline" id="subline">One date. Three cities still in the running. Lock in where home will be.</p>
+    <div class="dateline">Sunday · April 19, 2029</div>
+
+    <section class="clock" aria-label="Countdown to April 19, 2029">
+      <div class="tile"><div class="num" id="d">000</div><div class="lab">Days</div></div>
+      <div class="tile"><div class="num" id="h">00</div><div class="lab">Hours</div></div>
+      <div class="tile"><div class="num" id="m">00</div><div class="lab">Minutes</div></div>
+      <div class="tile"><div class="num" id="s">00</div><div class="lab">Seconds</div></div>
+    </section>
+
+    <div class="progress-row">
+      <div class="bar"><i id="barfill"></i></div>
+      <div class="pct" id="pct">0%</div>
+    </div>
+
+    <h2 class="pick-head">Choose your landing</h2>
+    <p class="pick-sub">Tap a city to set the destination</p>
+
+    <div class="cities" id="cities">
+      <button class="city" data-key="mombasa"
+        data-name="Mombasa" data-country="Kenya" data-flag="🇰🇪" data-accent="#3fb6c9"
+        data-sub="Mombasa it is — Indian Ocean mornings, Swahili nights.">
+        <span class="lockmark">✓</span>
+        <span class="flag">🇰🇪</span>
+        <div class="cname">Mombasa</div>
+        <div class="country">Kenya · East Coast</div>
+        <div class="vibe">Indian Ocean breeze, Diani sands, Old Town and Fort Jesus. Slow, warm, salt-air living.</div>
+        <div class="tags"><span class="tag">Beaches</span><span class="tag">Swahili Heritage</span><span class="tag">Coastal</span></div>
+      </button>
+
+      <button class="city" data-key="joburg"
+        data-name="Johannesburg" data-country="South Africa" data-flag="🇿🇦" data-accent="#e2873c"
+        data-sub="Joburg it is — the engine. Big city, bigger ambition.">
+        <span class="lockmark">✓</span>
+        <span class="flag">🇿🇦</span>
+        <div class="cname">Joburg</div>
+        <div class="country">South Africa · Gauteng</div>
+        <div class="vibe">The continent's economic engine — infrastructure, creative scene, Maboneng &amp; Soweto energy.</div>
+        <div class="tags"><span class="tag">City Life</span><span class="tag">Nightlife</span><span class="tag">Opportunity</span></div>
+      </button>
+
+      <button class="city" data-key="kigali"
+        data-name="Kigali" data-country="Rwanda" data-flag="🇷🇼" data-accent="#7bb16b"
+        data-sub="Kigali it is — clean hills, calm streets, quiet rise.">
+        <span class="lockmark">✓</span>
+        <span class="flag">🇷🇼</span>
+        <div class="cname">Kigali</div>
+        <div class="country">Rwanda · Land of Hills</div>
+        <div class="vibe">Africa's safest, cleanest capital. Green, organized, and quietly becoming a tech hub.</div>
+        <div class="tags"><span class="tag">Safe</span><span class="tag">Green</span><span class="tag">Emerging</span></div>
+      </button>
+    </div>
+
+    <section class="proc" aria-label="Relocation process">
+      <h2 class="proc-head">The Process</h2>
+      <p class="proc-lede">2026 is the <b>decide</b> year. Late 2026 into 2027 is <b>lock &amp; structure</b>. 2028 is <b>logistics</b>. Early 2029 is <b>execute</b>. The first real decision isn't the city — it's the <b>visa lane</b>, because that sets how early the money has to be in place.</p>
+
+      <div class="spine">
+        <div class="phase">
+          <div class="when">Now → Dec 2026</div>
+          <div class="ptitle">Scout &amp; Score</div>
+          <p>The trips already do the work. <b>Southern Africa (Dec 28–Jan 14)</b> is a free Joburg audition; Mombasa pairs with a Kenya leg, Kigali is a short hop from Nairobi. Score each on safety, cost, internet, healthcare, community, heritage, and visa ease. Leave December with a frontrunner and a backup.</p>
+        </div>
+        <div class="phase">
+          <div class="when">Q4 2026 → 2027</div>
+          <div class="ptitle">Lock the Lane</div>
+          <p>Pick the city, then pick the visa route (see lanes below). If this is a <b>permanent</b> move, South Africa's passive-income/PR door is the standout — but it needs the longest runway, since 2027 goes to structuring income that counts as passive and guaranteed.</p>
+        </div>
+        <div class="phase">
+          <div class="when">2027 → 2028</div>
+          <div class="ptitle">Groundwork</div>
+          <p>Move the slow pieces: passport valid well past 2029, <b>FBI police clearance + apostille</b> (these expire — time them), international health insurance, a Wise account, and a cross-border tax sit-down. As a US citizen you're taxed worldwide regardless, and 183+ days triggers local tax residency in all three.</p>
+        </div>
+        <div class="phase">
+          <div class="when">2028 → Apr 19, 2029</div>
+          <div class="ptitle">Execute</div>
+          <p>Don't file early — these initial permits are short and the clock starts at issuance. Secure housing, then <b>submit ~2–4 months before departure</b> (processing runs 4–10 weeks), aim for issuance in Q1 2029, and land by April 19.</p>
+        </div>
+      </div>
+
+      <h3 class="lanes-head">Visa Lanes</h3>
+      <p class="lanes-sub">Pick a city above to light its lane</p>
+      <div class="lanes" id="lanes">
+        <div class="lane" data-key="mombasa" style="--lAccent:#3fb6c9">
+          <span class="lflag">🇰🇪</span>
+          <div class="lname">Kenya</div>
+          <div class="lroute">Class N · Digital Nomad</div>
+          <div class="lfact">Age <b>35+</b>, ~<b>$24k/yr</b> foreign income. Fees <b>$200 + $1,000/yr</b>, filed online via eFNS. Easiest income bar of the three. 1–2 yrs, renewable.</div>
+        </div>
+        <div class="lane" data-key="joburg" style="--lAccent:#e2873c">
+          <span class="lflag">🇿🇦</span>
+          <div class="lname">South Africa</div>
+          <div class="lroute">Two doors</div>
+          <div class="lfact">Remote-work visa: ~<b>ZAR 651k/yr (~$38k)</b>, no PR. Or Financially-Independent: <b>ZAR 37k/mo (~$2k) passive</b> income — and this one <b>leads to PR</b>. Longest runway.</div>
+        </div>
+        <div class="lane" data-key="kigali" style="--lAccent:#7bb16b">
+          <span class="lflag">🇷🇼</span>
+          <div class="lname">Rwanda</div>
+          <div class="lroute">Lowest friction</div>
+          <div class="lfact">Class K "assured income" permit for steady income, not working locally. Plus a US-only <b>long-term visitor visa up to 10 yrs</b>, 6-month renewable stays.</div>
+        </div>
+      </div>
+
+      <p class="caveat">Thresholds and fees shift — they've already dropped recently — so treat these as planning numbers and re-verify at application time. Not legal or tax advice.</p>
+    </section>
+
+    <div class="footer">
+      <div class="brand">½ Man ½ Amazing<small>Tracing Roots. Traveling Forward.</small></div>
+    </div>
+  </main>
+
+<script>
+  var TARGET = new Date(2029, 3, 19, 0, 0, 0).getTime(); // April 19, 2029, local midnight
+  var ANCHOR = new Date(2026, 5, 21, 0, 0, 0).getTime(); // journey start for progress bar
+
+  var elD=document.getElementById('d'),elH=document.getElementById('h'),
+      elM=document.getElementById('m'),elS=document.getElementById('s'),
+      bar=document.getElementById('barfill'),pct=document.getElementById('pct');
+
+  function pad(n,l){n=String(n);while(n.length<(l||2))n='0'+n;return n;}
+
+  function tick(){
+    var now=Date.now(), diff=TARGET-now;
+    if(diff<0)diff=0;
+    var s=Math.floor(diff/1000);
+    var days=Math.floor(s/86400);
+    var hrs=Math.floor((s%86400)/3600);
+    var min=Math.floor((s%3600)/60);
+    var sec=s%60;
+    elD.textContent=pad(days,3);
+    elH.textContent=pad(hrs);
+    elM.textContent=pad(min);
+    elS.textContent=pad(sec);
+
+    var total=TARGET-ANCHOR, done=now-ANCHOR;
+    var p=Math.max(0,Math.min(100,(done/total)*100));
+    bar.style.width=p.toFixed(1)+'%';
+    pct.textContent=p.toFixed(1)+'%';
+  }
+  tick(); setInterval(tick,1000);
+
+  // ---- City selection ----
+  var root=document.documentElement;
+  var headline=document.getElementById('headline');
+  var subline=document.getElementById('subline');
+  var defaultSub=subline.textContent;
+  var cities=document.querySelectorAll('.city');
+
+  cities.forEach(function(btn){
+    btn.style.setProperty('--cAccent', btn.dataset.accent);
+    btn.setAttribute('aria-pressed','false');
+    btn.addEventListener('click',function(){
+      var already = btn.getAttribute('aria-pressed')==='true';
+      cities.forEach(function(b){b.setAttribute('aria-pressed','false');});
+      if(already){
+        // deselect -> back to neutral
+        root.style.setProperty('--accent','var(--gold)');
+        headline.textContent='Africa';
+        subline.style.opacity=0;
+        setTimeout(function(){subline.textContent=defaultSub;subline.style.opacity=1;},180);
+        return;
+      }
+      btn.setAttribute('aria-pressed','true');
+      root.style.setProperty('--accent', btn.dataset.accent);
+      headline.textContent = btn.dataset.name;
+      subline.style.opacity=0;
+      setTimeout(function(){subline.textContent=btn.dataset.sub;subline.style.opacity=1;},180);
+    });
+  });
+</script>
+</body>
+</html>
